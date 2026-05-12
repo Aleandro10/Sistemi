@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spazio, Reti e Topologia</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- D3.js for Graph Visualization -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    
+    <!-- Three.js for 3D Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* tailwind slate-900 */
+            color: #f8fafc; /* tailwind slate-50 */
+            overflow-x: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7); /* slate-800 with opacity */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Wi-Fi Wave Animation */
+        .wifi-wave {
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid transparent;
+            border-top-color: #38bdf8; /* sky-400 */
+            animation: wifi-pulse 2s infinite ease-out;
+            opacity: 0;
+        }
+
+        .wifi-wave:nth-child(1) { width: 40px; height: 40px; animation-delay: 0.0s; border-width: 3px; }
+        .wifi-wave:nth-child(2) { width: 80px; height: 80px; animation-delay: 0.3s; }
+        .wifi-wave:nth-child(3) { width: 120px; height: 120px; animation-delay: 0.6s; }
+        .wifi-wave:nth-child(4) { width: 160px; height: 160px; animation-delay: 0.9s; }
+
+        @keyframes wifi-pulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+        }
+
+        /* Canvas interactives */
+        .interactive-canvas {
+            cursor: grab;
+        }
+        .interactive-canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+    <nav class="fixed w-full z-50 glass-panel border-b-0 border-slate-700 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-network-wired text-sky-400 text-xl"></i>
+                    <span class="font-bold text-xl tracking-tight">TopoWeb</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-6 text-sm font-medium">
+                        <a href="#grafi" class="hover:text-sky-400 transition-colors">Grafi & IA</a>
+                        <a href="#mobius" class="hover:text-sky-400 transition-colors">Möbius</a>
+                        <a href="#topologia" class="hover:text-sky-400 transition-colors">Topologia</a>
+                        <a href="#etere" class="hover:text-sky-400 transition-colors">Wi-Fi & Topos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-900/40 via-slate-900 to-slate-900 -z-10"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
+                Esplora lo Spazio delle <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">Connessioni</span>
+            </h1>
+            <p class="mt-4 max-w-2xl text-lg md:text-xl text-slate-400 mx-auto">
+                Un viaggio interattivo tra reti, intelligenza artificiale, geometrie impossibili e l'origine dello spazio digitale.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-32 pb-32">
+        
+        <!-- Sezione 1: Grafi e IA -->
+        <section id="grafi" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel text-sky-400 text-sm font-semibold mb-6">
+                        <i class="fa-solid fa-project-diagram"></i> Modelli Astratti
+                    </div>
+                    <h2 class="text-3xl font-bold mb-4">Cos'è un Grafo?</h2>
+                    <p class="text-slate-300 leading-relaxed mb-6">
+                        Non è un disegno con assi cartesiani, ma una mappa concettuale. È formato da <strong>Nodi</strong> (i punti) e <strong>Archi</strong> (le linee che li collegano). Serve a studiare come le cose interagiscono tra loro, dai navigatori satellitari ai social network.
+                    </p>
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-300">Il ruolo nell'IA</h3>
+                    <ul class="space-y-4 text-slate-300">
+                        <li class="flex gap-3">
+                            <i class="fa-solid fa-database text-sky-500 mt-1"></i>
+                            <span><strong>Knowledge Graphs:</strong> Enormi database interconnessi. L'IA li usa per dare "contesto" ai dati. "Leonardo" si collega alla "Gioconda" tramite l'arco "ha dipinto".</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fa-solid fa-brain text-sky-500 mt-1"></i>
+                            <span><strong>Graph Neural Networks (GNN):</strong> Reti neurali speciali che imparano dalle <em>relazioni</em>. Usate per scoprire nuovi farmaci simulando i legami tra molecole.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="glass-panel rounded-2xl p-2 relative overflow-hidden shadow-2xl shadow-sky-900/20">
+                    <div class="absolute top-4 left-4 bg-slate-900/80 px-3 py-1 rounded text-xs text-slate-300 z-10 border border-slate-700">
+                        <i class="fa-solid fa-hand-pointer mr-1"></i> Trascina i nodi
+                    </div>
+                    <div id="d3-graph-container" class="w-full h-[400px] rounded-xl overflow-hidden interactive-canvas bg-slate-900/50"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 2: Nastro di Möbius -->
+        <section id="mobius" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:flex-row-reverse">
+                <div class="order-1 lg:order-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel text-fuchsia-400 text-sm font-semibold mb-6">
+                        <i class="fa-solid fa-infinity"></i> Superfici non orientabili
+                    </div>
+                    <h2 class="text-3xl font-bold mb-4">Il Nastro di Möbius</h2>
+                    <p class="text-slate-300 leading-relaxed mb-6">
+                        Sfida l'intuizione dello spazio. Prendi una striscia di carta, dalle un mezzo giro e unisci le estremità. Hai appena creato un oggetto con <strong>una sola faccia</strong> e <strong>un solo bordo</strong>.
+                    </p>
+                    <p class="text-slate-300 leading-relaxed bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
+                        Se provassi a camminarci sopra partendo da un punto, percorreresti l'intera superficie (sopra e sotto) tornando al punto di partenza senza mai dover attraversare il bordo della carta.
+                    </p>
+                </div>
+                <div class="order-2 lg:order-1 glass-panel rounded-2xl p-2 relative overflow-hidden shadow-2xl shadow-fuchsia-900/20">
+                    <div class="absolute top-4 left-4 bg-slate-900/80 px-3 py-1 rounded text-xs text-slate-300 z-10 border border-slate-700">
+                        <i class="fa-solid fa-rotate mr-1"></i> Usa il mouse per ruotare
+                    </div>
+                    <div id="three-mobius-container" class="w-full h-[400px] rounded-xl overflow-hidden interactive-canvas bg-slate-900/50"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 3: Tipologia vs Topologia -->
+        <section id="topologia" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Tipologia vs Topologia</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Spesso confusi, indicano due aspetti complementari di una rete.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="glass-panel p-8 rounded-2xl border-t-4 border-t-sky-500">
+                    <h3 class="text-xl font-bold mb-3"><i class="fa-solid fa-globe text-sky-400 mr-2"></i>Tipologia (Il "Cosa")</h3>
+                    <p class="text-slate-300">Classifica la rete per estensione o scopo.</p>
+                    <ul class="mt-4 space-y-2 text-sm text-slate-400">
+                        <li><strong>LAN:</strong> Local Area Network (Casa/Ufficio)</li>
+                        <li><strong>WAN:</strong> Wide Area Network (Internet)</li>
+                        <li><strong>PAN:</strong> Personal Area Network (Bluetooth)</li>
+                    </ul>
+                </div>
+                <div class="glass-panel p-8 rounded-2xl border-t-4 border-t-emerald-500">
+                    <h3 class="text-xl font-bold mb-3"><i class="fa-solid fa-sitemap text-emerald-400 mr-2"></i>Topologia (Il "Come")</h3>
+                    <p class="text-slate-300">La forma del grafo, il layout dei collegamenti fisici o logici tra i nodi.</p>
+                </div>
+            </div>
+
+            <!-- Interattivo Topologia -->
+            <div class="glass-panel rounded-2xl p-6 text-center">
+                <h4 class="font-semibold mb-6">Esplora le Topologie Comuni</h4>
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button id="btn-star" class="px-6 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium transition-all shadow-lg shadow-sky-900/50">A Stella</button>
+                    <button id="btn-ring" class="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all">Ad Anello</button>
+                    <button id="btn-mesh" class="px-6 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all">A Maglia (Mesh)</button>
+                </div>
+                <div class="relative w-full max-w-lg mx-auto h-[300px] bg-slate-900 rounded-xl overflow-hidden border border-slate-700">
+                    <svg id="topology-svg" class="w-full h-full"></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione 4: Etere e Topos -->
+        <section id="etere" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Etere Wi-Fi -->
+            <div class="glass-panel p-8 rounded-2xl relative overflow-hidden group">
+                <div class="absolute inset-0 z-0 bg-slate-900 flex items-center justify-center">
+                    <div class="relative w-full h-full">
+                        <div class="wifi-wave"></div>
+                        <div class="wifi-wave"></div>
+                        <div class="wifi-wave"></div>
+                        <div class="wifi-wave"></div>
+                    </div>
+                </div>
+                <div class="relative z-10 bg-slate-900/80 p-6 rounded-xl backdrop-blur-sm border border-slate-700 h-full">
+                    <h3 class="text-2xl font-bold mb-4"><i class="fa-solid fa-wifi text-sky-400 mr-2"></i>L'Etere Wi-Fi</h3>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                        Un tempo si credeva nell'"etere luminifero" come sostanza magica per far viaggiare la luce. Oggi, l'etere del Wi-Fi è semplicemente lo <strong>spettro elettromagnetico</strong>.
+                    </p>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed mt-4">
+                        I dati viaggiano nell'aria e nel vuoto fisico tramite onde radio invisibili (a 2.4 o 5 GHz), non attraverso un fluido misterioso.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Etimologia di Topos -->
+            <div class="glass-panel p-8 rounded-2xl">
+                <h3 class="text-2xl font-bold mb-4 text-amber-400"><i class="fa-solid fa-book-open mr-2"></i>Radici: Tópos</h3>
+                <p class="text-slate-300 mb-6">
+                    La parola deriva dal greco antico <strong>τόπος (tópos)</strong>, che significa "luogo", "spazio" o "posizione".
+                </p>
+                <div class="space-y-4">
+                    <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                        <h4 class="font-bold text-slate-100">Topologia</h4>
+                        <p class="text-sm text-slate-400"><em>(tópos + logos)</em> Studio delle proprietà geometriche che non cambiano con la deformazione (es. Möbius).</p>
+                    </div>
+                    <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                        <h4 class="font-bold text-slate-100">Topografia</h4>
+                        <p class="text-sm text-slate-400"><em>(tópos + graphia)</em> Descrizione fisica di un luogo (mappe).</p>
+                    </div>
+                    <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                        <h4 class="font-bold text-slate-100">Topico</h4>
+                        <p class="text-sm text-slate-400">Un argomento specifico, o in medicina un'applicazione su un "luogo" preciso del corpo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-950 py-8 border-t border-slate-800 text-center text-slate-500 text-sm">
+        <p>© 2026 Esplorazione Interattiva Concetti Chiave. Creato con HTML, Tailwind, D3.js e Three.js.</p>
+    </footer>
+
+    <script>
+        // === 1. D3.JS GRAPH NEURAL NETWORK SIMULATION ===
+        function initGraph() {
+            const container = document.getElementById('d3-graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            const svg = d3.select("#d3-graph-container")
+                .append("svg")
+                .attr("width", "100%")
+                .attr("height", "100%")
+                .attr("viewBox", [0, 0, width, height]);
+
+            // Dati simulati per un Knowledge Graph
+            const nodes = [
+                {id: "IA", group: 1, radius: 15},
+                {id: "GNN", group: 1, radius: 10},
+                {id: "Knowledge Graph", group: 1, radius: 10},
+                {id: "Nodi", group: 2, radius: 8},
+                {id: "Archi", group: 2, radius: 8},
+                {id: "Dati", group: 3, radius: 6},
+                {id: "Relazioni", group: 3, radius: 6},
+                {id: "Predizioni", group: 4, radius: 8}
+            ];
+
+            const links = [
+                {source: "IA", target: "GNN", value: 2},
+                {source: "IA", target: "Knowledge Graph", value: 2},
+                {source: "GNN", target: "Nodi", value: 1},
+                {source: "GNN", target: "Archi", value: 1},
+                {source: "Knowledge Graph", target: "Dati", value: 1},
+                {source: "Knowledge Graph", target: "Relazioni", value: 1},
+                {source: "Archi", target: "Relazioni", value: 2},
+                {source: "Nodi", target: "Dati", value: 2},
+                {source: "GNN", target: "Predizioni", value: 2}
+            ];
+
+            const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+            const simulation = d3.forceSimulation(nodes)
+                .force("link", d3.forceLink(links).id(d => d.id).distance(80))
+                .force("charge", d3.forceManyBody().strength(-300))
+                .force("center", d3.forceCenter(width / 2, height / 2));
+
+            const link = svg.append("g")
+                .attr("stroke", "#475569") // slate-600
+                .attr("stroke-opacity", 0.6)
+                .selectAll("line")
+                .data(links)
+                .join("line")
+                .attr("stroke-width", d => Math.sqrt(d.value) * 1.5);
+
+            const node = svg.append("g")
+                .selectAll("g")
+                .data(nodes)
+                .join("g")
+                .call(drag(simulation));
+
+            node.append("circle")
+                .attr("r", d => d.radius)
+                .attr("fill", d => color(d.group))
+                .attr("stroke", "#fff")
+                .attr("stroke-width", 1.5);
+
+            node.append("text")
+                .text(d => d.id)
+                .attr("x", 12)
+                .attr("y", 3)
+                .style("font-family", "Inter")
+                .style("font-size", "12px")
+                .style("fill", "#cbd5e1") // slate-300
+                .style("pointer-events", "none");
+
+            simulation.on("tick", () => {
+                link
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+
+                node
+                    .attr("transform", d => `translate(${d.x},${d.y})`);
+            });
+
+            // Re-center on window resize
+            window.addEventListener('resize', () => {
+                const newWidth = container.clientWidth;
+                const newHeight = container.clientHeight;
+                svg.attr("viewBox", [0, 0, newWidth, newHeight]);
+                simulation.force("center", d3.forceCenter(newWidth / 2, newHeight / 2));
+                simulation.alpha(0.3).restart();
+            });
+
+            function drag(simulation) {
+                function dragstarted(event) {
+                    if (!event.active) simulation.alphaTarget(0.3).restart();
+                    event.subject.fx = event.subject.x;
+                    event.subject.fy = event.subject.y;
+                }
+                function dragged(event) {
+                    event.subject.fx = event.x;
+                    event.subject.fy = event.y;
+                }
+                function dragended(event) {
+                    if (!event.active) simulation.alphaTarget(0);
+                    event.subject.fx = null;
+                    event.subject.fy = null;
+                }
+                return d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended);
+            }
+        }
+
+        // === 2. THREE.JS MÖBIUS STRIP 3D ===
+        function initMobius() {
+            const container = document.getElementById('three-mobius-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+            
+            const pointLight1 = new THREE.PointLight(0xd946ef, 1); // fuchsia
+            pointLight1.position.set(5, 5, 5);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x38bdf8, 1); // sky
+            pointLight2.position.set(-5, -5, 5);
+            scene.add(pointLight2);
+
+            // Costruzione Matematica del Nastro di Möbius tramite BufferGeometry
+            const radius = 2;
+            const width = 1;
+            const uSegments = 100;
+            const vSegments = 20;
+
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const indices = [];
+
+            // Calcolo Vertici
+            for (let i = 0; i <= uSegments; i++) {
+                const u = (i / uSegments) * Math.PI * 2;
+                for (let j = 0; j <= vSegments; j++) {
+                    const v = (j / vSegments - 0.5) * width;
+                    
+                    // Equazioni parametriche del Nastro di Möbius
+                    const x = (radius + v * Math.cos(u / 2)) * Math.cos(u);
+                    const y = (radius + v * Math.cos(u / 2)) * Math.sin(u);
+                    const z = v * Math.sin(u / 2);
+                    
+                    vertices.push(x, y, z);
+                }
+            }
+
+            // Calcolo Indici per le facce dei triangoli
+            for (let i = 0; i < uSegments; i++) {
+                for (let j = 0; j < vSegments; j++) {
+                    const a = i * (vSegments + 1) + j;
+                    const b = (i + 1) * (vSegments + 1) + j;
+                    const c = i * (vSegments + 1) + (j + 1);
+                    const d = (i + 1) * (vSegments + 1) + (j + 1);
+
+                    indices.push(a, b, d);
+                    indices.push(a, d, c);
+                }
+            }
+
+            geometry.setIndex(indices);
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.computeVertexNormals();
+
+            // Materiale DoubleSide fondamentale per Möbius
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0x8b5cf6, // violet
+                roughness: 0.3,
+                metalness: 0.7,
+                side: THREE.DoubleSide,
+                wireframe: false
+            });
+
+            const mobiusMesh = new THREE.Mesh(geometry, material);
+            scene.add(mobiusMesh);
+
+            // Aggiungo anche il wireframe visibile per dare l'effetto "rete"
+            const wireframeMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.1 });
+            const wireframeMesh = new THREE.Mesh(geometry, wireframeMaterial);
+            mobiusMesh.add(wireframeMesh);
+
+            camera.position.z = 6;
+            camera.position.y = 2;
+            camera.lookAt(0,0,0);
+
+            // Interazione Mouse
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+
+            container.addEventListener('mousedown', (e) => { isDragging = true; });
+            container.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaMove = {
+                        x: e.offsetX - previousMousePosition.x,
+                        y: e.offsetY - previousMousePosition.y
+                    };
+                    mobiusMesh.rotation.z += deltaMove.x * 0.01;
+                    mobiusMesh.rotation.x += deltaMove.y * 0.01;
+                }
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
+            container.addEventListener('mouseup', () => { isDragging = false; });
+            container.addEventListener('mouseleave', () => { isDragging = false; });
+
+            // Touch support for mobile
+            container.addEventListener('touchstart', (e) => { 
+                isDragging = true; 
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, {passive: true});
+            container.addEventListener('touchmove', (e) => {
+                if (isDragging) {
+                    const deltaMove = {
+                        x: e.touches[0].clientX - previousMousePosition.x,
+                        y: e.touches[0].clientY - previousMousePosition.y
+                    };
+                    mobiusMesh.rotation.z += deltaMove.x * 0.01;
+                    mobiusMesh.rotation.x += deltaMove.y * 0.01;
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, {passive: true});
+            container.addEventListener('touchend', () => { isDragging = false; });
+
+            // Animazione automatica
+            function animate() {
+                requestAnimationFrame(animate);
+                if (!isDragging) {
+                    mobiusMesh.rotation.y += 0.005;
+                    mobiusMesh.rotation.z += 0.002;
+                }
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Resize handling
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // === 3. TOPOLOGY INTERACTIVE VIEWER ===
+        function initTopology() {
+            const svgEl = document.getElementById('topology-svg');
+            // Wait for element layout
+            const width = svgEl.clientWidth || 400;
+            const height = svgEl.clientHeight || 300;
+            
+            const svg = d3.select("#topology-svg")
+                          .attr("viewBox", `0 0 ${width} ${height}`);
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const radius = Math.min(width, height) / 3;
+            const numNodes = 6;
+
+            // Coordinate precalcolate per le diverse topologie
+            const nodesStar = [];
+            nodesStar.push({id: 0, x: cx, y: cy}); // Centro
+            for(let i=0; i<numNodes-1; i++) {
+                const angle = (i / (numNodes-1)) * Math.PI * 2 - Math.PI/2;
+                nodesStar.push({id: i+1, x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle)});
+            }
+
+            const nodesRing = [];
+            for(let i=0; i<numNodes; i++) {
+                const angle = (i / numNodes) * Math.PI * 2 - Math.PI/2;
+                nodesRing.push({id: i, x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle)});
+            }
+
+            const nodesMesh = JSON.parse(JSON.stringify(nodesRing)); // Stesse posizioni dell'anello, archi diversi
+
+            const linksStar = [];
+            for(let i=1; i<numNodes; i++) linksStar.push({source: 0, target: i});
+
+            const linksRing = [];
+            for(let i=0; i<numNodes; i++) linksRing.push({source: i, target: (i+1)%numNodes});
+
+            const linksMesh = [];
+            for(let i=0; i<numNodes; i++) {
+                for(let j=i+1; j<numNodes; j++) {
+                    linksMesh.push({source: i, target: j});
+                }
+            }
+
+            const linkGroup = svg.append("g").attr("class", "links");
+            const nodeGroup = svg.append("g").attr("class", "nodes");
+
+            function drawTopology(nodesData, linksData) {
+                // Disegna Archi
+                linkGroup.selectAll("line")
+                    .data(linksData)
+                    .join(
+                        enter => enter.append("line")
+                                .attr("stroke", "#475569") // slate-600
+                                .attr("stroke-width", 2)
+                                .attr("x1", d => nodesData[d.source].x)
+                                .attr("y1", d => nodesData[d.source].y)
+                                .attr("x2", d => nodesData[d.source].x) // starts collapsed
+                                .attr("y2", d => nodesData[d.source].y)
+                                .call(enter => enter.transition().duration(750)
+                                    .attr("x2", d => nodesData[d.target].x)
+                                    .attr("y2", d => nodesData[d.target].y)),
+                        update => update.call(update => update.transition().duration(750)
+                                .attr("x1", d => nodesData[d.source].x)
+                                .attr("y1", d => nodesData[d.source].y)
+                                .attr("x2", d => nodesData[d.target].x)
+                                .attr("y2", d => nodesData[d.target].y)),
+                        exit => exit.call(exit => exit.transition().duration(300)
+                                .attr("stroke-opacity", 0)
+                                .remove())
+                    );
+
+                // Disegna Nodi
+                nodeGroup.selectAll("circle")
+                    .data(nodesData, d => d.id)
+                    .join(
+                        enter => enter.append("circle")
+                                .attr("r", 0)
+                                .attr("fill", "#0ea5e9") // sky-500
+                                .attr("cx", d => cx)
+                                .attr("cy", d => cy)
+                                .call(enter => enter.transition().duration(750)
+                                    .attr("cx", d => d.x)
+                                    .attr("cy", d => d.y)
+                                    .attr("r", 15)),
+                        update => update.call(update => update.transition().duration(750)
+                                .attr("cx", d => d.x)
+                                .attr("cy", d => d.y)),
+                        exit => exit.remove()
+                    );
+            }
+
+            // Inizializza a Stella
+            drawTopology(nodesStar, linksStar);
+
+            // Gestione Pulsanti
+            const btns = {
+                star: document.getElementById('btn-star'),
+                ring: document.getElementById('btn-ring'),
+                mesh: document.getElementById('btn-mesh')
+            };
+
+            function updateButtons(activeKey) {
+                Object.keys(btns).forEach(key => {
+                    if(key === activeKey) {
+                        btns[key].classList.replace('bg-slate-700', 'bg-sky-600');
+                        btns[key].classList.add('shadow-lg', 'shadow-sky-900/50');
+                    } else {
+                        btns[key].classList.replace('bg-sky-600', 'bg-slate-700');
+                        btns[key].classList.remove('shadow-lg', 'shadow-sky-900/50');
+                    }
+                });
+            }
+
+            btns.star.addEventListener('click', () => { drawTopology(nodesStar, linksStar); updateButtons('star'); });
+            btns.ring.addEventListener('click', () => { drawTopology(nodesRing, linksRing); updateButtons('ring'); });
+            btns.mesh.addEventListener('click', () => { drawTopology(nodesMesh, linksMesh); updateButtons('mesh'); });
+        }
+
+        // === BOOTSTRAP ===
+        window.onload = function() {
+            // Eseguiamo dopo un brevissimo delay per assicurarci che i contenitori abbiano dimensione
+            setTimeout(() => {
+                initGraph();
+                initMobius();
+                initTopology();
+            }, 100);
+        };
+    </script>
+</body>
+</html>
